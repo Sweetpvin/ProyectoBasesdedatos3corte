@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procyon Admin - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Procyon Admin</div>
+        <ul class="menu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#" id="logout">Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section class="admin-panel">
+            <h1>Administrative Dashboard</h1>
+            <p>Welcome to the management console. From here you can synchronize data between platforms.</p>
+            
+            <div class="card">
+                <h3>ETL Synchronization</h3>
+                <p>Transfer and transform data from <strong>Firebase Firestore</strong> to <strong>MySQL Local DB</strong>.</p>
+                <button id="run-etl" class="btn-primary">Execute ETL Process</button>
+                <div id="etl-status" class="status-box"></div>
+            </div>
+
+            <div class="card">
+                <h3>System Security</h3>
+                <p>Status: <span class="tag success">Active</span></p>
+                <ul>
+                    <li>Custom SHA-256 Hashing: <strong>Enabled</strong></li>
+                    <li>Salt per User: <strong>Enabled</strong></li>
+                    <li>Rounds: <strong>12</strong></li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById('run-etl').addEventListener('click', async () => {
+            const statusDiv = document.getElementById('etl-status');
+            statusDiv.innerHTML = '<p class="info">Processing ETL... please wait.</p>';
+            
+            try {
+                const response = await fetch('http://localhost:3000/etl/sync', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = `<p class="success">ETL Successful: ${data.syncedCount} records synchronized.</p>`;
+                } else {
+                    statusDiv.innerHTML = `<p class="error">ETL Failed: ${data.message}</p>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<p class="error">Network Error: Could not connect to server.</p>`;
+            }
+        });
+
+        document.getElementById('logout').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>
